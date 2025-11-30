@@ -1,61 +1,66 @@
 
 # REPORT-SERVICE
 
-PDF Reporting Engine for PointOfSales System
+PDF Reporting Engine for the **PointOfSales System**
 
-Service ini bertugas membuat laporan **HTML preview** dan **PDF export** untuk berbagai modul seperti Merchant, Product, Staff, Category, Transaction, dan agregasi lainnya. Engine ini menggunakan:
+This service generates **HTML previews** and **PDF exports** for various modules such as Merchant, Product, Staff, Category, Transaction, and aggregated reports.
+The engine uses:
 
-* Node.js + Express sebagai HTTP service
-* Handlebars sebagai template engine
-* Puppeteer sebagai PDF renderer (A4, print-optimized)
-* Modular mock data untuk local development
-* Dynamic `.hbs` templates agar mudah di-design seperti halaman website
+* **Node.js + Express** as the HTTP service
+* **Handlebars** as the template engine
+* **Puppeteer (Chromium)** as the PDF renderer (A4, print-optimized)
+* **Modular mock data** for local development
+* **Dynamic `.hbs` templates** for easy website-like design
 
-Service dapat digantikan datanya dengan API dari Laravel/Go tanpa mengubah core logic.
+Data can be replaced with real API responses from Laravel or Go without changing core logic.
 
 ---
 
-## 1. Fitur Utama
+## 1. Key Features
 
 ### PDF Generation (A4)
 
-Menggunakan Puppeteer Chromium untuk membuat PDF profesional dengan:
+Powered by Puppeteer Chromium, producing professional PDFs with:
 
-* printBackground aktif
-* margin konsisten
-* auto page-break
-* tabel panjang multi-page
-* CSS full support
+* Full printBackground support
+* Consistent margins
+* Automatic page breaks
+* Multi-page long tables
+* Full CSS rendering
 
 ### HTML Preview
 
-Route khusus untuk menampilkan laporan dalam bentuk HTML sebelum dicetak PDF.
+Dedicated preview routes allow designers or QA to view the report in HTML before exporting it as PDF.
 
 ### Handlebars Templating
 
-* Template bisa ditulis seperti HTML biasa
-* Support helper (eq, inc)
-* Mudah menambah template baru:
+* Templates behave like regular HTML
+* Supports helpers such as `eq` and `inc`
+* Easy to add new templates:
 
   * `merchant-report.hbs`
   * `product-report.hbs`
   * `staff-report.hbs`
-  * custom lain
+  * and other custom reports
 
-### Mock Data Dipisahkan
+### Separated Mock Data
 
-Tersimpan pada folder `src/mock/`.
+All mock data used for local development is stored in:
+
+```
+src/mock/
+```
 
 ### Production-Ready
 
-* No-sandbox Chrome flags
-* Headless mode
+* No-sandbox flags for secure server environments
+* Headless Chromium
 * Express routing
-* Bisa di-Dockerize
+* Fully Docker-compatible
 
 ---
 
-## 2. Struktur Folder
+## 2. Folder Structure
 
 ```
 REPORT-SERVICE/
@@ -71,15 +76,15 @@ REPORT-SERVICE/
 
 ---
 
-## 3. Instalasi
+## 3. Installation
 
-Install dependency:
+Install dependencies:
 
 ```
 npm install
 ```
 
-Jalankan development:
+Start development mode:
 
 ```
 npm run dev
@@ -91,7 +96,7 @@ Build TypeScript:
 npm run build
 ```
 
-Jalankan hasil build:
+Run the compiled build:
 
 ```
 npm start
@@ -99,7 +104,7 @@ npm start
 
 ---
 
-## 4. Endpoint
+## 4. Endpoints
 
 ### HTML Preview
 
@@ -107,56 +112,56 @@ npm start
 GET /owner/report/merchant/:id/preview
 ```
 
-Contoh:
+Example:
 
 ```
 http://localhost:4000/owner/report/merchant/1/preview
 ```
 
-### Generate PDF
+### PDF Export
 
 ```
 GET /api/report/merchant/:id/pdf
 ```
 
-Contoh:
+Example:
 
 ```
 http://localhost:4000/api/report/merchant/1/pdf
 ```
 
-PDF akan tampil langsung di browser (Content-Disposition: inline).
+The PDF is streamed inline (`Content-Disposition: inline`).
 
 ---
 
-## 5. Cara Menambah Report Baru
+## 5. Adding a New Report
 
-1. Buat template baru di folder:
+1. Create a new template:
 
 ```
 src/templates/staff-report.hbs
 ```
 
-2. Buat mock data:
+2. Add corresponding mock data:
 
 ```
 src/mock/staffReport.ts
 ```
 
-3. Tambah route:
+3. Add preview and PDF routes:
 
 ```ts
 app.get('/owner/report/staff/:id/preview', ...)
 app.get('/api/report/staff/:id/pdf', ...)
 ```
 
-4. Kompilasi dengan Handlebars dan render PDF dengan Puppeteer.
+4. Compile the template with Handlebars and generate PDF using Puppeteer.
 
 ---
 
-## 6. Menggunakan API Nyata
+## 6. Using Real API Data
 
-Ganti mock fetch:
+Replace mock fetch logic:
 
 ```ts
 async function getMerchantReport(id: string) {
@@ -165,34 +170,34 @@ async function getMerchantReport(id: string) {
 }
 ```
 
-Dan panggil:
+Then use:
 
 ```ts
 const data = await getMerchantReport(merchantId)
 ```
 
-Tidak perlu mengubah template HTML.
+No template changes required.
 
 ---
 
-## 7. Tips Development
+## 7. Development Tips
 
-### Live Preview
+### Use HTML Preview for Styling
 
-Gunakan halaman preview HTML untuk styling cepat dan akurat.
+Preview routes allow instant iteration without regenerating PDFs.
 
-### Styling Template
+### Template Styling
 
-Bisa gunakan:
+You can use:
 
 * Inline CSS
-* Font system-ui
-* Print CSS rules
-* Page-break untuk tabel panjang
+* System fonts
+* Print-specific CSS
+* Page-break rules for large tables
 
-### Page Break
+### Page Break Control
 
-Atur agar tabel tidak pecah berantakan:
+Example CSS:
 
 ```css
 page-break-inside: avoid;
@@ -211,14 +216,14 @@ page-break-after: auto;
 
 ---
 
-## 9. Contoh Template Dasar
+## 9. Basic Template Example
 
 ```hbs
 <div class="section-title">Merchant Info</div>
 {{merchant.name}} - {{merchant.code}}
 ```
 
-Helper:
+Helper example:
 
 ```hbs
 {{#if (eq merchant.status "active")}}
@@ -229,4 +234,3 @@ Helper:
 ```
 
 ---
-
